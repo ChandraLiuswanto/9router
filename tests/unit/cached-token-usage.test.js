@@ -176,6 +176,16 @@ describe("Anthropic streaming usage (message_start carries cache, message_delta 
   });
 });
 
+describe("streaming usage estimates", () => {
+  it("replaces an inflated image prompt estimate with provider-reported usage", () => {
+    const estimate = { prompt_tokens: 250_000, completion_tokens: 12, total_tokens: 250_012, estimated: true };
+    const reported = extractUsage({ usage: { prompt_tokens: 800, completion_tokens: 16, total_tokens: 816 } });
+    const merged = mergeUsage(estimate, reported);
+
+    expect(merged).toEqual({ prompt_tokens: 800, completion_tokens: 16 });
+  });
+});
+
 describe("Kiro usage pass-through", () => {
   it("passes through plain input/output when no cache fields are present", () => {
     const out = toOpenAIUsage({ inputTokens: 100, outputTokens: 50 }, "kiro");

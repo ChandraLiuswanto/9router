@@ -443,7 +443,8 @@ function killProcessOnPort(port) {
       } else {
         // macOS/Linux
         try {
-          const pidOutput = execSync(`lsof -ti:${port}`, {
+          // Exclude connected clients; only the listener owns the port.
+          const pidOutput = execSync(`lsof -ti:${port} -sTCP:LISTEN`, {
             encoding: 'utf8',
             stdio: ['pipe', 'pipe', 'ignore']
           }).trim();
